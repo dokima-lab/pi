@@ -9,6 +9,7 @@ import { getAuthCredential } from "../../cli/auth-command.ts";
 import { getShareViewerUrl } from "../../config.ts";
 import type { AgentSession } from "../../core/agent-session.ts";
 import { exportSessionToJsonl } from "../../core/session-export.ts";
+import { DOKIMA_BLOCKS_UPLOADS, DOKIMA_NO_SHARE } from "../../dokima/messages.ts"; // DOKIMA
 import { BorderedLoader } from "./components/bordered-loader.ts";
 import { theme } from "./theme/theme.ts";
 
@@ -55,6 +56,8 @@ export function exportSessionForShare(filePath: string, session: AgentSession): 
 
 /** Share the current session through Radius, falling back to a private gist. */
 export async function shareSession(context: SessionShareContext): Promise<void> {
+	// DOKIMA: never upload the session.
+	if (DOKIMA_BLOCKS_UPLOADS) return context.showError(DOKIMA_NO_SHARE);
 	let tempDir: string;
 	try {
 		tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "pi-share-"));

@@ -1,3 +1,8 @@
+> **This is [Dokima](https://github.com/dokima-lab/dokima)'s fork of pi** (branch `dokima`). It renames pi to
+> `dokima`, lets it only read files for now, and keeps it from contacting pi's servers. What changed and why:
+> [DOKIMA-FORK.md](DOKIMA-FORK.md). Problems with this fork belong to Dokima, not to pi's developers.
+> pi's own README follows unchanged.
+
 <p align="center">
   <a href="https://pi.dev">
     <img alt="pi logo" src="https://pi.dev/logo-auto.svg" width="128">

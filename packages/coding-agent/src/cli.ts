@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { setupCli } from "./cli/setup.ts";
-import { main } from "./main.ts";
+import { startDokima } from "./dokima/launcher.ts"; // DOKIMA: Dokima's launcher instead of pi's main()
 
 setupCli();
-main(process.argv.slice(2));
+startDokima(process.argv.slice(2));
