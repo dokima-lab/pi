@@ -1,6 +1,7 @@
 /**
  * Dokima: version and the plain-language messages that Dokima's own code and its small upstream
  * guards show. Kept in one file so the upstream edits stay one line each (see DOKIMA-FORK.md).
+ * Messages about raw data files are in workspace/messages.ts.
  */
 
 import { VERSION } from "../config.ts";
@@ -45,6 +46,7 @@ export const DOKIMA_SYSTEM_PROMPT = `You are Dokima, an assistant for analysing 
 - Never calculate results yourself; validated plugin tools do all calculations. If no tool exists for a calculation, say so.
 - Never guess missing inputs (specimen geometry, standard, units). Ask the user.
 - You can only read files for now; raw data is never changed.
+- The project's raw data files are listed in raw.json with short ids (R1, R2, ...). Use add_raw_files to list new ones.
 - Report values with units and say which tool and method produced them.`;
 
 /** Read by the `/share` and `/bug` guards. Typed `boolean` so the code after the guard stays reachable for the compiler and linter. */

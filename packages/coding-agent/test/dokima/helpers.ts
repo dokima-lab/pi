@@ -199,8 +199,14 @@ export interface FakeModel {
 	close(): Promise<void>;
 }
 
-/** Answers each chat request with the next scripted turn; after the script it answers "done". */
-export async function startFakeModel(turns: FakeTurn[]): Promise<FakeModel> {
+/**
+ * Answers each chat request with the next scripted turn; after the script it answers "done". `onRequest` runs
+ * when a request arrives (numbered from 1), before the answer, so a test can change files during a run.
+ */
+export async function startFakeModel(
+	turns: FakeTurn[],
+	options: { onRequest?: (index: number) => void } = {},
+): Promise<FakeModel> {
 	const queue = [...turns];
 	const requests: FakeModel["requests"] = [];
 	const server: Server = createServer((req, res) => {
@@ -214,6 +220,7 @@ export async function startFakeModel(turns: FakeTurn[]): Promise<FakeModel> {
 				return;
 			}
 			requests.push(JSON.parse(body));
+			options.onRequest?.(requests.length);
 			const turn = queue.shift() ?? { text: "done" };
 			const base = { id: `c${requests.length}`, object: "chat.completion.chunk", created: 1, model: "fake-model" };
 			const send = (data: unknown) => res.write(`data: ${JSON.stringify(data)}\n\n`);

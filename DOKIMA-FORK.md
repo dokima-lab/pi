@@ -6,7 +6,7 @@ repository for the design. pi is MIT-licensed, and so is this fork.
 
 Base: **pi v1.8.0**. Dokima's own version: `dokima 0.1.0-dev (pi 1.8.0)`.
 
-## What this fork changes (week 1)
+## What this fork changes
 
 - The program is called `dokima` and keeps its files in `~/.dokima/agent/` and a project's `.dokima/` folder.
 - It can only **read** files (`read`, `grep`, `find`, `ls`). Every other tool call (bash, edit, write,
@@ -17,6 +17,16 @@ Base: **pi v1.8.0**. Dokima's own version: `dokima 0.1.0-dev (pi 1.8.0)`.
   installing pi.
 - It uses a short system prompt for lab data instead of pi's coding prompt.
 - ripgrep and fd are fetched from their GitHub releases on first start if they are missing, as pi does.
+- **Raw data files (week 2).** A project lists the user's raw data files in `raw.json` (path, real path,
+  path relative to the project, SHA-256, size; ids R1, R2, … never reused). The files are only read, never
+  copied, moved or written. The model adds files with the `add_raw_files` tool (allowed: it writes only
+  `raw.json`); the user has `/raw`, `/raw add`, `/raw remove`, `/raw locate`, `/raw relink` and `/raw accept`.
+  Every listed file is fully fingerprinted at session start (network drives: size only), and files the model
+  read or searched are checked again after each run. Problems (missing, changed, still being written,
+  unreadable) are explained with a next step, on screen or on stderr with `-p`, and the model is told once.
+  Missing files are looked for nearby, but only the user relinks them. The project's `.dokima/` folder holds
+  only a lock file; Dokima never writes `.dokima/settings.json` (that would make pi ask whether to trust the
+  project).
 
 Dokima's code lives in new files; upstream files get one-line edits marked `// DOKIMA:`.
 
@@ -28,6 +38,7 @@ Dokima's code lives in new files; upstream files get one-line edits marked `// D
 | `packages/coding-agent/src/dokima/extension.ts` | The read-only allow-list and the system prompt |
 | `packages/coding-agent/src/dokima/messages.ts` | Version, prompt and every user-facing message |
 | `packages/coding-agent/src/dokima/providers.ts` | Which of pi's built-in providers Dokima offers (all but Radius) |
+| `packages/coding-agent/src/dokima/workspace/` | Raw data files: `raw.json` (manifest.ts), fingerprints, adding, checks, finding moved files, `/raw` and `add_raw_files` (extension.ts), their messages |
 | `packages/coding-agent/test/dokima/` | Dokima's tests (fake model server, network logger, a fixture extension with a writing tool) |
 | `packages/coding-agent/test/dokima/expected-upstream-failures.txt` | pi tests that fail only because of the fork's deliberate changes (see below) |
 | `scripts/dokima-check-test-results.mjs` | Compares pi's test results against that list |
@@ -74,6 +85,13 @@ for example `PI_OFFLINE`, `PI_TELEMETRY` and `PI_SKIP_VERSION_CHECK`.
   the launcher, so it has no guard and no offline mode. `dokima --mode rpc` and the `rpc-entry` export do.
 - Many texts still say "pi" (for example crash hints that mention `/bug`, and the bundled docs).
 - `dokima install` can still add pi packages; their tools are refused by the allow-list.
+- Network drives: `\\server\share` paths are recognised on Windows, network mounts on macOS and Linux, but
+  not Windows drive letters mapped to a share; those are treated as local (fully checked, no warning).
+- A file named `raw.json` that is not Dokima's list (another program's) is left alone: that folder cannot be
+  a Dokima project, and Dokima says so.
+- A `--tools` list that leaves out `add_raw_files` takes it away from the model; `/raw add` still works.
+- Every check reads the whole file (no cache): very large raw data makes session start slower.
+- pi stores sessions by the project's path, so a moved project starts without its earlier sessions.
 
 ## Building and testing
 

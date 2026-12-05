@@ -49,13 +49,13 @@ describe("model round trip", () => {
 		expect(result.stdout).toContain("FAKE-ANSWER-42");
 	});
 
-	it("sends Dokima's system prompt and only the read-only tools by default", async () => {
+	it("sends Dokima's system prompt and only the read-only tools plus add_raw_files by default", async () => {
 		await runWithModel([{ text: "ok" }]);
 		const first = model!.requests[0];
 		const system = first.messages.find((message) => message.role === "system" || message.role === "developer");
 		expect(JSON.stringify(system?.content)).toContain("You are Dokima");
 		const toolNames = (first.tools ?? []).map((tool) => (tool as { function: { name: string } }).function.name);
-		expect(toolNames.sort()).toEqual(["find", "grep", "ls", "read"]);
+		expect(toolNames.sort()).toEqual(["add_raw_files", "find", "grep", "ls", "read"]);
 	});
 });
 
