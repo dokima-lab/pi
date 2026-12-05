@@ -42,6 +42,7 @@ Dokima's code lives in new files; upstream files get one-line edits marked `// D
 | `packages/coding-agent/src/cli.ts` | Calls `startDokima()` instead of `main()` | Dokima's code runs inside pi's normal bundle |
 | `packages/coding-agent/src/rpc-entry.ts` | Calls `startDokima(["--mode", "rpc", ...])` instead of `main()` | pi publishes this second entry point; it must get the same guard and offline mode |
 | `packages/coding-agent/src/core/settings-manager.ts` | `DEFAULT_TOOL_NAMES` → read, grep, find, ls | Read-only by default; the `defaultTools` setting and `--tools` still work as documented |
+| `packages/coding-agent/src/cli/args.ts` | `--help` description and `--system-prompt` default describe Dokima | pi's text promised bash, edit and write tools |
 | `packages/coding-agent/src/core/slash-commands.ts` | `/share` and `/bug` removed from the list | They upload the session |
 | `packages/coding-agent/src/modes/interactive/session-share.ts` | First line of `shareSession()` refuses | Even typed by hand, `/share` uploads nothing |
 | `packages/coding-agent/src/modes/interactive/bug-report.ts` | First line of `reportBug()` refuses | Even typed by hand, `/bug` uploads nothing |
@@ -71,7 +72,7 @@ for example `PI_OFFLINE`, `PI_TELEMETRY` and `PI_SKIP_VERSION_CHECK`.
 - The user's own `!command` shell runs without limits. It is the user acting, like a terminal.
 - pi's SDK (`createAgentSession` and friends, used by programs that import the package) does not go through
   the launcher, so it has no guard and no offline mode. `dokima --mode rpc` and the `rpc-entry` export do.
-- Many texts still say "pi" (for example the `--help` description, crash hints that mention `/bug`, and docs).
+- Many texts still say "pi" (for example crash hints that mention `/bug`, and the bundled docs).
 - `dokima install` can still add pi packages; their tools are refused by the allow-list.
 
 ## Building and testing

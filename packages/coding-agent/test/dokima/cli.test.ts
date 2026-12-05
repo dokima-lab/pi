@@ -38,6 +38,8 @@ describe("dokima command line", () => {
 		const result = await runDokima(testHome, ["--help"]);
 		expect(result.code).toBe(0);
 		expect(result.stdout).toContain("dokima [options]");
+		expect(result.stdout).toContain("assistant for lab instrument data");
+		expect(result.stdout).not.toContain("coding assistant");
 		expect(result.stdout).not.toMatch(/^\s*pi \[options\]/m);
 	});
 
