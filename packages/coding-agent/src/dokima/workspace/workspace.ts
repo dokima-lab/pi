@@ -9,23 +9,26 @@ import { homedir } from "node:os";
 import { dirname, isAbsolute, join, parse, relative, resolve, sep } from "node:path";
 import { DOKIMA_DIR, hasDokimaManifest, MANIFEST_FILE, WORKFLOWS_DIR } from "./manifest.ts";
 
-/** Compares paths the way the file system does: letter case is ignored on macOS and Windows. */
+/**
+ * A path in the form the file system compares it: letter case is ignored on macOS and Windows; Unicode forms
+ * (NFC/NFD, e.g. "ü" as one or two characters) are the same name on macOS only. On Linux both are different files.
+ */
+function comparable(path: string): string {
+	let out = resolve(path);
+	if (process.platform === "darwin") out = out.normalize("NFC");
+	if (process.platform === "darwin" || process.platform === "win32") out = out.toLowerCase();
+	return out;
+}
+
+/** True when `a` and `b` name the same place. */
 export function samePath(a: string, b: string): boolean {
-	const fold = process.platform === "darwin" || process.platform === "win32";
-	const na = resolve(a).normalize("NFC");
-	const nb = resolve(b).normalize("NFC");
-	return fold ? na.toLowerCase() === nb.toLowerCase() : na === nb;
+	return comparable(a) === comparable(b);
 }
 
 /** True when `path` is `folder` or inside it. */
 export function isInside(path: string, folder: string): boolean {
-	const fold = process.platform === "darwin" || process.platform === "win32";
-	let p = resolve(path).normalize("NFC");
-	let f = resolve(folder).normalize("NFC");
-	if (fold) {
-		p = p.toLowerCase();
-		f = f.toLowerCase();
-	}
+	const p = comparable(path);
+	const f = comparable(folder);
 	if (p === f) return true;
 	return p.startsWith(f.endsWith(sep) ? f : f + sep);
 }
