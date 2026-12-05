@@ -27,6 +27,7 @@ Dokima's code lives in new files; upstream files get one-line edits marked `// D
 | `packages/coding-agent/src/dokima/launcher.ts` | Entry point: `--version`, `update`, fetching ripgrep/fd, offline mode, then pi's `main()` with Dokima's extension |
 | `packages/coding-agent/src/dokima/extension.ts` | The read-only allow-list and the system prompt |
 | `packages/coding-agent/src/dokima/messages.ts` | Version, prompt and every user-facing message |
+| `packages/coding-agent/src/dokima/providers.ts` | Which of pi's built-in providers Dokima offers (all but Radius) |
 | `packages/coding-agent/test/dokima/` | Dokima's tests (fake model server, network logger, a fixture extension with a writing tool) |
 | `packages/coding-agent/test/dokima/expected-upstream-failures.txt` | pi tests that fail only because of the fork's deliberate changes (see below) |
 | `scripts/dokima-check-test-results.mjs` | Compares pi's test results against that list |
@@ -41,6 +42,7 @@ Dokima's code lives in new files; upstream files get one-line edits marked `// D
 | `package-lock.json`, `packages/coding-agent/install-lock/package-lock.json` | Regenerated (`bin` name) | Follows from the rename |
 | `packages/coding-agent/src/cli.ts` | Calls `startDokima()` instead of `main()` | Dokima's code runs inside pi's normal bundle |
 | `packages/coding-agent/src/rpc-entry.ts` | Calls `startDokima(["--mode", "rpc", ...])` instead of `main()` | pi publishes this second entry point; it must get the same guard and offline mode |
+| `packages/coding-agent/src/core/model-runtime.ts` | Built-in providers filtered by `dokimaOffersProvider` (one argument + import) | Leaves out Radius, pi's hosted provider, which talks to pi's servers |
 | `packages/coding-agent/src/core/settings-manager.ts` | `DEFAULT_TOOL_NAMES` → read, grep, find, ls | Read-only by default; the `defaultTools` setting and `--tools` still work as documented |
 | `packages/coding-agent/src/cli/args.ts` | `--help` description and `--system-prompt` default describe Dokima | pi's text promised bash, edit and write tools |
 | `packages/coding-agent/src/core/slash-commands.ts` | `/share` and `/bug` removed from the list | They upload the session |
@@ -67,8 +69,6 @@ for example `PI_OFFLINE`, `PI_TELEMETRY` and `PI_SKIP_VERSION_CHECK`.
   sandbox (planned) is the real protection.
 - Offline mode also switches off model discovery: an OpenAI-compatible endpoint's models must be listed in
   `models.json`. It also stops `dokima install`/`update` of pi packages from reaching npm or git.
-- Choosing pi's own hosted provider (Radius) in `/login` would talk to pi's servers. Nothing chooses it
-  automatically; it will be hidden later.
 - The user's own `!command` shell runs without limits. It is the user acting, like a terminal.
 - pi's SDK (`createAgentSession` and friends, used by programs that import the package) does not go through
   the launcher, so it has no guard and no offline mode. `dokima --mode rpc` and the `rpc-entry` export do.
@@ -94,7 +94,7 @@ source, and `DOKIMA_REQUIRE_SEARCH_TOOLS=1` to fail (instead of skip) when ripgr
 
 pi's tests still run in CI. Some fail in the fork only because of its deliberate changes: they expect the
 name `pi` (a `.pi` folder, a `pi` command), pi's default tools (bash, edit, write), or `/share` and `/bug`
-to upload. They are listed in
+to upload, or pi's hosted provider (Radius). They are listed in
 `packages/coding-agent/test/dokima/expected-upstream-failures.txt`. `scripts/dokima-check-test-results.mjs`
 fails CI when any other test fails, and reports listed tests that pass again (remove them from the list).
 

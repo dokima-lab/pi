@@ -68,6 +68,7 @@ import {
 	imageErrorResult,
 } from "@earendil-works/pi-ai/utils/model-operations";
 import { getAgentDir } from "../config.ts";
+import { dokimaOffersProvider } from "../dokima/providers.ts"; // DOKIMA
 import { operationSignal, raceWithAbortSignal } from "../utils/abort.ts";
 import { AuthStorage as DefaultAuthStorage } from "./auth-storage.ts";
 import { ModelConfig } from "./model-config.ts";
@@ -244,7 +245,7 @@ export class ModelRuntime implements Models {
 			config,
 			modelsPath,
 			modelsStore,
-			providers,
+			providers.filter(dokimaOffersProvider), // DOKIMA: no Radius (pi's hosted provider)
 			process.env.PI_OFFLINE === undefined,
 		);
 		runtime.configureRadiusProviders();

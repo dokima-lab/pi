@@ -2,6 +2,7 @@
 #   - the rename (they expect a .pi folder, a `pi` command or pi's paths),
 #   - read-only default tools (they expect bash, edit or write by default),
 #   - /share and /bug refusing to upload.
+#   - pi's hosted provider (Radius) left out of the model list and /login.
 # Checked by scripts/dokima-check-test-results.mjs. Format: <test file> :: <full test name>
 # Regenerate after a pi merge only after reading each new failure (see DOKIMA-FORK.md).
 test/auth-login.test.ts :: pi auth login Ctrl+C during the catalog refresh skips it and keeps the login
@@ -10,7 +11,10 @@ test/auth-login.test.ts :: pi auth login reports providers configured outside pi
 test/auth-login.test.ts :: pi auth login requires an interactive terminal after checking the arguments
 test/auth-login.test.ts :: pi auth login requires exactly one provider and known options
 test/auth-login.test.ts :: pi auth login signs in with an account in the browser without asking for a method
+test/auth-logout.test.ts :: pi auth logout removes a stored account login
+test/auth-logout.test.ts :: pi auth logout reports committed credential removal separately from a failed logout
 test/auth-logout.test.ts :: pi auth logout requires exactly one provider
+test/auth-logout.test.ts :: pi auth logout succeeds when nothing is stored, so it can be repeated
 test/bug-report.test.ts :: bug report prompt preserves line breaks in pasted descriptions
 test/credential-print.test.ts :: credential print commands reports unknown auth options like package commands
 test/default-tools-setting.test.ts :: defaultTools setting activates an inactive extension tool with +name
@@ -29,6 +33,7 @@ test/mcp-extension.test.ts :: MCP config reads and edits mcp.json files that sta
 test/mcp-extension.test.ts :: MCP config validates exposure and reads autoEnableCodemode with project precedence
 test/mcp-extension.test.ts :: MCP config validates provider auth and accepts it only in the global mcp.json
 test/mcp-oauth-refresh.test.ts :: MCP OAuth client ID metadata documents uses pi's document by default when authorization responses name their issuer
+test/model-runtime-auth-options.test.ts :: ModelRuntime auth options distinguishes subscription OAuth from generic OAuth sign-in
 test/package-command-paths.test.ts :: package commands accepts a managed install marker with a UTF-8 BOM
 test/package-command-paths.test.ts :: package commands allows explicit self-update checks when automatic version checks are disabled
 test/package-command-paths.test.ts :: package commands allows local package install to initialize fresh project settings
@@ -67,6 +72,9 @@ test/package-manager.test.ts :: DefaultPackageManager resolve should auto-discov
 test/package-manager.test.ts :: DefaultPackageManager resolve should resolve project paths relative to .pi
 test/package-manager.test.ts :: DefaultPackageManager resolve should resolve symlinked user and project resources once
 test/program-status-reporter.test.ts :: ProgramStatusReporter reports idle, working during a run, and done once it settles
+test/radius.test.ts :: Radius provider does not refresh catalogs over the network by default
+test/radius.test.ts :: Radius provider fetches and stores the catalog for configured Radius auth
+test/radius.test.ts :: Radius provider restores the legacy credential catalog without network access
 test/resource-loader.test.ts :: DefaultResourceLoader extension conflict detection should apply project built-in extension overrides after trust resolves
 test/resource-loader.test.ts :: DefaultResourceLoader reload should discover APPEND_SYSTEM.md
 test/resource-loader.test.ts :: DefaultResourceLoader reload should discover SYSTEM.md from cwd/.pi
